@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import { DataTable } from "@/components/data-table/data-table";
+import { DataTableColumnToggle } from "@/components/data-table/data-table-column-toggle";
 import { DataTableFilters } from "@/components/data-table/data-table-filters";
 import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
 import { Button } from "@/components/ui/button";
@@ -118,7 +119,10 @@ export function ServerDataTable<TData extends RowData>({
 
   return (
     <div className={cn("flex w-full min-w-0 flex-col gap-3", className)}>
-      <DataTableFilters table={table} />
+      <div className="flex items-start justify-between gap-3">
+        <DataTableFilters table={table} />
+        <DataTableColumnToggle table={table} filterOnly={hiddenColumns} />
+      </div>
 
       {isPending ? (
         <DataTableSkeleton
