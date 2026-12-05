@@ -13,6 +13,7 @@ import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { DetailField } from "@/components/detail-field";
 import { PersonAvatar } from "@/components/person-avatar";
+import { ProfilePhoto } from "@/features/profile/components/profile-photo";
 import { PageTitle } from "@/components/page-title";
 import { TagInput } from "@/components/tag-input";
 import { Button } from "@/components/ui/button";
@@ -127,7 +128,6 @@ export function ProfilePage({ userId }: { userId: string }) {
       ? values
       : {
           preferredName: values.preferredName,
-          photoUrl: values.photoUrl,
           location: values.location,
           timezone: values.timezone,
           about: values.about,
@@ -139,7 +139,10 @@ export function ProfilePage({ userId }: { userId: string }) {
         };
 
     try {
-      await updateProfile(userId, payload);
+      // The photo is changed from the photo menu, never by this form.
+      const { photoUrl: _photoUrl, ...withoutPhoto } = payload;
+      void _photoUrl;
+      await updateProfile(userId, withoutPhoto);
 
       await queryClient.invalidateQueries({
         queryKey: ["profile", organizationId, userId],
@@ -196,10 +199,11 @@ export function ProfilePage({ userId }: { userId: string }) {
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-6 border-b border-border/40 pb-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <PersonAvatar
+            <ProfilePhoto
+              userId={userId}
               name={displayName}
               image={avatarImage}
-              className="size-16"
+              canEdit={canEdit}
             />
 
             <div className="min-w-0">
@@ -254,23 +258,6 @@ export function ProfilePage({ userId }: { userId: string }) {
                       <FormLabel>Preferred name</FormLabel>
                       <FormControl>
                         <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="photoUrl"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Profile photo URL</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="https://example.com/photo.jpg"
-                          {...field}
-                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -58,3 +58,11 @@ export async function updateProfile(
 
   return data;
 }
+/** Sends the image as the raw request body; the API checks its real type and size. */
+export async function uploadProfilePhoto(userId: string, file: File) {
+  const { data } = await apiClient.put<ProfileView>(`/profile/${userId}/photo`, file, {
+    headers: { "Content-Type": file.type },
+  });
+
+  return data;
+}
