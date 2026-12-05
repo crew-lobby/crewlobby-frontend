@@ -94,7 +94,7 @@ export default function DashboardPage() {
                 </div>
 
                 <span className="shrink-0 text-sm capitalize text-muted-foreground">
-                  {project.status.replace("_", " ")}
+                  {project.status}
                 </span>
               </li>
             ))}
