@@ -43,6 +43,7 @@ import {
 } from "@/features/projects/hooks/use-projects";
 import {
   displayUrl,
+  getLinkType,
   isSafeUrl,
   projectLinkTypeValues,
   projectLinkTypes,
@@ -104,15 +105,23 @@ export function ProjectLinks({ projectId, links }: ProjectLinksProps) {
     }
   }
 
-  // Grouped by type, in the order of the type list.
-  const groups = projectLinkTypes
-    .map((type) => ({ type, items: links.filter((link) => link.type === type.value) }))
-    .filter((group) => group.items.length > 0);
+  // Ordered by type (the order of the type list), so links of a kind sit together.
+  const typeOrder = new Map(projectLinkTypes.map((type, index) => [type.value, index]));
+  const sorted = [...links].sort(
+    (a, b) => (typeOrder.get(a.type) ?? 99) - (typeOrder.get(b.type) ?? 99),
+  );
 
   return (
-    <section className="rounded-xl border p-5">
+    <section>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-sm font-semibold">Links</h2>
+        <div>
+          <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight">
+            Links
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Where the project lives: sites, code, files and designs.
+          </p>
+        </div>
 
         <Can action="update" resource="project">
           <Button variant="outline" size="sm" onClick={() => setEditing(null)}>
@@ -127,71 +136,78 @@ export function ProjectLinks({ projectId, links }: ProjectLinksProps) {
         </p>
       )}
 
-      {groups.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No links yet. Add the production site, repository, drive folder and other key URLs.
-        </p>
-      ) : (
-        <div className="flex flex-col gap-5">
-          {groups.map(({ type, items }) => (
-            <div key={type.value}>
-              <h3 className="mb-1 flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                <type.icon className="size-3.5" />
-                {type.label}
-              </h3>
-
-              <ul className="divide-y">
-                {items.map((link) => (
-                  <li key={link.id} className="flex items-center gap-3 py-2.5">
-                    {isSafeUrl(link.url) ? (
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex min-w-0 flex-1 items-center gap-3"
-                      >
-                        <type.icon className="size-4 shrink-0 text-muted-foreground" />
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium group-hover:text-primary">
-                            {link.label}
-                          </span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {displayUrl(link.url)}
-                          </span>
-                        </span>
-                        <ExternalLink className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                        <span className="sr-only">(opens in a new tab)</span>
-                      </a>
-                    ) : (
-                      <span className="min-w-0 flex-1 truncate text-sm">{link.label}</span>
-                    )}
-
-                    {canManage && (
-                      <div className="flex shrink-0 gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Edit ${link.label}`}
-                          onClick={() => setEditing(link)}
-                        >
-                          <Pencil />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Delete ${link.label}`}
-                          onClick={() => setDeleting(link)}
-                        >
-                          <Trash2 />
-                        </Button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      {sorted.length === 0 ? (
+        <div className="rounded-xl border border-dashed px-6 py-10 text-center">
+          <p className="font-medium">No links yet.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Add the production site, repository, drive folder and other key URLs.
+          </p>
         </div>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+          {sorted.map((link) => {
+            const type = getLinkType(link.type);
+            const safe = isSafeUrl(link.url);
+
+            return (
+              <li
+                key={link.id}
+                className="group relative rounded-xl border bg-card transition-colors hover:border-primary/30"
+              >
+                {safe ? (
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 p-3 pr-20"
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <type.icon className="size-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 text-sm font-medium group-hover:text-primary">
+                        <span className="truncate">{link.label}</span>
+                        <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {type.label} · {displayUrl(link.url)}
+                      </span>
+                    </span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ) : (
+                  <div className="flex items-center gap-3 p-3 pr-20">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                      <type.icon className="size-5" />
+                    </span>
+                    <span className="truncate text-sm">{link.label}</span>
+                  </div>
+                )}
+
+                {canManage && (
+                  <div className="absolute top-1/2 right-2 flex -translate-y-1/2 gap-0.5 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Edit ${link.label}`}
+                      onClick={() => setEditing(link)}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Delete ${link.label}`}
+                      onClick={() => setDeleting(link)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       <LinkFormDialog

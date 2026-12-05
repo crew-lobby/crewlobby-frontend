@@ -103,20 +103,20 @@ export function ProjectMembers({ projectId, members }: ProjectMembersProps) {
   }
 
   return (
-    <section>
-      <div className="mb-5 flex items-start justify-between gap-4">
+    <section id="members" className="scroll-mt-6">
+      <div className="mb-4 flex items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-semibold tracking-tight">
-            Members
+          <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight">
+            Team members
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {members.length} {members.length === 1 ? "person" : "people"} working
-            on this project. People in the linked team are separate.
+          <p className="text-sm text-muted-foreground">
+            {members.length} {members.length === 1 ? "person works" : "people work"} on this
+            project.
           </p>
         </div>
 
         <Can action="update" resource="project">
-          <Button onClick={() => setIsAdding(true)}>
+          <Button variant="outline" size="sm" onClick={() => setIsAdding(true)}>
             <UserPlus /> Add member
           </Button>
         </Can>
@@ -129,41 +129,44 @@ export function ProjectMembers({ projectId, members }: ProjectMembersProps) {
       )}
 
       {members.length === 0 ? (
-        <div className="py-10 text-center">
+        <div className="rounded-xl border border-dashed px-6 py-10 text-center">
           <p className="font-medium">No members yet.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Add the people who work on this project and their roles.
           </p>
         </div>
       ) : (
-        <ul className="w-full">
+        <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
           {members.map((member) => (
             <li
               key={member.userId}
-              className="flex flex-wrap items-center gap-4 border-b border-border/40 py-4"
+              className="group relative flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-primary/30"
             >
               <Link
                 href={`/dashboard/people/${member.userId}`}
-                className="flex min-w-0 flex-1 items-center gap-4 transition-colors hover:opacity-80"
+                className="shrink-0"
+                aria-label={`${member.name}'s profile`}
               >
-                <PersonAvatar name={member.name} image={member.image} className="size-11" />
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{member.name}</p>
-                  <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                    {member.email}
-                  </p>
-                </div>
+                <PersonAvatar name={member.name} image={member.image} className="size-12" />
               </Link>
 
-              {canManage ? (
-                <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/dashboard/people/${member.userId}`}
+                  className="block truncate font-medium hover:text-primary"
+                >
+                  {member.name}
+                </Link>
+
+                {canManage ? (
                   <Select
                     value={member.role}
                     disabled={savingRoleFor === member.userId}
                     onValueChange={(role) => handleRoleChange(member, role)}
                   >
                     <SelectTrigger
-                      className="w-48"
+                      size="sm"
+                      className="mt-1 h-7 w-fit gap-1 border-none bg-muted px-2 text-xs shadow-none"
                       aria-label={`Role of ${member.name}`}
                     >
                       <SelectValue>{roleLabel(member.role)}</SelectValue>
@@ -176,20 +179,23 @@ export function ProjectMembers({ projectId, members }: ProjectMembersProps) {
                       ))}
                     </SelectContent>
                   </Select>
+                ) : (
+                  <span className="mt-1 inline-block rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                    {roleLabel(member.role)}
+                  </span>
+                )}
+              </div>
 
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setRemoving(member)}
-                    aria-label={`Remove ${member.name} from the project`}
-                  >
-                    <UserMinus /> Remove
-                  </Button>
-                </div>
-              ) : (
-                <span className="text-sm text-muted-foreground">
-                  {roleLabel(member.role)}
-                </span>
+              {canManage && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setRemoving(member)}
+                  aria-label={`Remove ${member.name} from the project`}
+                  className="absolute top-2 right-2 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                >
+                  <UserMinus />
+                </Button>
               )}
             </li>
           ))}
