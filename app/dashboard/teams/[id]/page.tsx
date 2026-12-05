@@ -8,8 +8,8 @@ export default async function TeamDetailPage({ params }: PageProps) {
   const { id } = await params;
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-4 md:p-6">
+    <main className="flex min-h-full w-full flex-1 px-5 py-8 md:px-8 lg:px-10">
       <TeamDetail teamId={id} />
-    </div>
+    </main>
   );
 }
