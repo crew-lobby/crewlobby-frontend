@@ -1,7 +1,9 @@
 import localFont from "next/font/local";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import "./globals.css";
 import { QueryProvider } from "@/lib/providers/query-provider";
+import { TooltipProvider } from "@/components/ui/base/tooltip";
 
 const satoshi = localFont({
   src: "../fonts/Satoshi-Variable.woff2",
@@ -28,7 +30,11 @@ export default function RootLayout({
       className={`${satoshi.variable} ${generalSans.variable}`}
     >
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        <NuqsAdapter>
+          <TooltipProvider>
+            <QueryProvider>{children}</QueryProvider>
+          </TooltipProvider>
+        </NuqsAdapter>
       </body>
     </html>
   );
