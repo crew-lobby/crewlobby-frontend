@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  Building2,
   FolderKanban,
   LayoutDashboard,
   Settings,
@@ -54,6 +55,11 @@ export function AppSidebar({
       title: "Projects",
       url: "/dashboard/projects",
       icon: FolderKanban,
+    },
+    {
+      title: "Customers",
+      url: "/dashboard/customers",
+      icon: Building2,
     },
     {
       title: "People",
