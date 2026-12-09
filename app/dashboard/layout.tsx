@@ -18,7 +18,7 @@ export default function DashboardLayout({
 
             <div className="flex flex-1">
               <AppSidebar />
-              <SidebarInset>{children}</SidebarInset>
+              <SidebarInset className="min-w-0">{children}</SidebarInset>
             </div>
           </SidebarProvider>
         </div>

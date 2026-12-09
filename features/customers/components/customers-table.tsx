@@ -9,6 +9,7 @@ import {
   StatusBadge,
   TypeBadge,
 } from "@/features/customers/components/customer-badges";
+import { CustomerLogo } from "@/features/customers/components/customer-logo";
 import {
   customerContractLabels,
   customerStatusLabels,
@@ -31,8 +32,18 @@ const columns: ColumnDef<DataTableFeatures, Customer>[] = [
   {
     id: "name",
     accessorKey: "name",
+    size: 280,
     header: ({ column }) => <DataTableColumnHeader column={column} />,
-    cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+    cell: ({ row }) => (
+      <span className="flex items-center gap-2.5">
+        <CustomerLogo
+          name={row.original.name}
+          logoUrl={row.original.logoUrl}
+          className="size-7 rounded-md text-xs"
+        />
+        <span className="truncate font-medium">{row.original.name}</span>
+      </span>
+    ),
     meta: { label: "Name" },
   },
   {

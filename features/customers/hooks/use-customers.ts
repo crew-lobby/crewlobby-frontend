@@ -105,3 +105,18 @@ export function getCustomerErrorMessage(error: unknown, fallback: string) {
 
   return fallback;
 }
+
+export async function uploadCustomerLogo(id: string, file: File) {
+  const { data } = await apiClient.put<Customer>(`/customers/${id}/logo`, file, {
+    headers: { "Content-Type": file.type },
+  });
+  return data;
+}
+
+/** An empty string removes the logo. */
+export async function setCustomerLogoUrl(id: string, url: string) {
+  const { data } = await apiClient.patch<Customer>(`/customers/${id}`, {
+    logoUrl: url === "" ? null : url,
+  });
+  return data;
+}

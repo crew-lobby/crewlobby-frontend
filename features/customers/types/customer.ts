@@ -30,6 +30,7 @@ export type Customer = {
   country: string | null;
   timezone: string | null;
   website: string | null;
+  logoUrl: string | null;
   socialLinks: CustomerSocialLink[];
   contacts: CustomerContact[];
   createdAt: string;
