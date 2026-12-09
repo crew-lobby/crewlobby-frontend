@@ -1,18 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkBreaks from "remark-breaks";
-import remarkGfm from "remark-gfm";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
-import { DetailField } from "@/components/detail-field";
-import { PersonAvatar } from "@/components/person-avatar";
+import {
+  ProfileHeader,
+  ProfileOverview,
+} from "@/features/profile/components/profile-view";
 import { ProfilePhoto } from "@/features/profile/components/profile-photo";
 import { PageTitle } from "@/components/page-title";
 import { TagInput } from "@/components/tag-input";
@@ -46,22 +44,6 @@ import {
   updateProfileSchema,
   type UpdateProfileFormData,
 } from "@/features/profile/schemas/profile-schema";
-
-const markdownComponents = {
-  h1: ({ children }: { children?: React.ReactNode }) => <h1 className="font-display text-xl font-semibold text-foreground">{children}</h1>,
-  h2: ({ children }: { children?: React.ReactNode }) => <h2 className="font-display text-lg font-semibold text-foreground">{children}</h2>,
-  h3: ({ children }: { children?: React.ReactNode }) => <h3 className="font-display text-base font-semibold text-foreground">{children}</h3>,
-  p: ({ children }: { children?: React.ReactNode }) => <p className="leading-7">{children}</p>,
-  ul: ({ children }: { children?: React.ReactNode }) => <ul className="list-disc space-y-1 pl-5">{children}</ul>,
-  ol: ({ children }: { children?: React.ReactNode }) => <ol className="list-decimal space-y-1 pl-5">{children}</ol>,
-  li: ({ children }: { children?: React.ReactNode }) => <li>{children}</li>,
-  a: ({ href, children }: { href?: string; children?: React.ReactNode }) => <a href={href} target="_blank" rel="noreferrer" className="text-primary hover:text-primary/80">{children}</a>,
-  blockquote: ({ children }: { children?: React.ReactNode }) => <blockquote className="border-l-2 border-border pl-4 italic">{children}</blockquote>,
-  code: ({ children }: { children?: React.ReactNode }) => <code className="rounded bg-muted px-1.5 py-0.5 text-xs text-foreground">{children}</code>,
-  table: ({ children }: { children?: React.ReactNode }) => <div className="overflow-x-auto"><table className="w-full border-collapse text-left text-sm">{children}</table></div>,
-  th: ({ children }: { children?: React.ReactNode }) => <th className="border-b border-border px-3 py-2 font-medium text-foreground">{children}</th>,
-  td: ({ children }: { children?: React.ReactNode }) => <td className="border-b border-border/60 px-3 py-2">{children}</td>,
-};
 
 export function ProfilePage({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
@@ -190,60 +172,19 @@ export function ProfilePage({ userId }: { userId: string }) {
   const avatarImage = profile.profile?.photoUrl || profile.image;
 
   return (
-    <main className="flex min-h-full w-full flex-1 flex-col gap-10">
-      <PageTitle
-        title="Profile"
-        description="View and manage your profile information."
+    <main className="flex min-h-full w-full min-w-0 flex-1 flex-col gap-8">
+      <ProfileHeader
+        profile={profile}
+        displayName={displayName}
+        preferredName={preferredName}
+        photo={
+          <ProfilePhoto userId={userId} name={displayName} image={avatarImage} canEdit={canEdit} />
+        }
+        onEdit={canEdit && !isEditing ? () => setIsEditing(true) : undefined}
       />
 
-      <div className="flex flex-col gap-8">
-        <div className="flex flex-col gap-6 border-b border-border/40 pb-8 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <ProfilePhoto
-              userId={userId}
-              name={displayName}
-              image={avatarImage}
-              canEdit={canEdit}
-            />
-
-            <div className="min-w-0">
-              <h2 className="font-display text-xl font-semibold tracking-tight">
-                {displayName}
-              </h2>
-
-              {profile.employment?.jobTitle && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {profile.employment.jobTitle}
-                </p>
-              )}
-
-              {preferredName && preferredName !== displayName && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Preferred name: {preferredName}
-                </p>
-              )}
-
-              {!profile.employment?.jobTitle && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {profile.email}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {canEdit && !isEditing && (
-            <Button
-              variant="outline"
-              onClick={() => setIsEditing(true)}
-              className="rounded-xl"
-            >
-              <Pencil className="size-4" />
-              Edit profile
-            </Button>
-          )}
-        </div>
-
-        {isEditing ? (
+      {isEditing ? (
+        <div className="max-w-4xl">
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
@@ -601,185 +542,14 @@ export function ProfilePage({ userId }: { userId: string }) {
               </div>
             </form>
           </Form>
-        ) : (
-          <div className="space-y-10">
-            {profile.profile?.about && (
-              <section>
-                <h2 className="font-display text-lg font-semibold tracking-tight">
-                  About
-                </h2>
-
-                <div className="mt-3 max-w-3xl space-y-3 text-sm leading-7 text-muted-foreground">
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm, remarkBreaks]}
-                    components={markdownComponents}
-                  >
-                    {profile.profile.about}
-                  </ReactMarkdown>
-                </div>
-              </section>
-            )}
-
-            <section>
-              <h2 className="font-display text-lg font-semibold tracking-tight">
-                Details
-              </h2>
-
-              <dl className="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-                {profile.profile?.location && (
-                  <DetailField
-                    label="Location"
-                    value={profile.profile.location}
-                  />
-                )}
-
-                {profile.profile?.timezone && (
-                  <DetailField
-                    label="Timezone"
-                    value={profile.profile.timezone}
-                  />
-                )}
-
-                {profile.employment?.workEmail && (
-                  <DetailField
-                    label="Work email"
-                    value={profile.employment.workEmail}
-                  />
-                )}
-
-                {profile.employment?.startDate && (
-                  <DetailField
-                    label="Start date"
-                    value={profile.employment.startDate}
-                  />
-                )}
-              </dl>
-            </section>
-
-            {profile.profile?.skills.length ? (
-              <section>
-                <h2 className="font-display text-lg font-semibold tracking-tight">
-                  Skills
-                </h2>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {profile.profile.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="rounded-full border border-border bg-muted/40 px-3 py-1 text-sm text-foreground"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            {profile.employment?.team && (
-              <section>
-                <h2 className="font-display text-lg font-semibold tracking-tight">
-                  Team
-                </h2>
-
-                <Link
-                  href={`/dashboard/teams/${profile.employment.team.id}`}
-                  className="mt-3 inline-flex text-sm font-medium text-primary transition-colors hover:text-primary/80"
-                >
-                  {profile.employment.team.name}
-                </Link>
-              </section>
-            )}
-
-            {profile.employment?.manager && (
-              <section>
-                <h2 className="font-display text-lg font-semibold tracking-tight">
-                  Manager
-                </h2>
-
-                <Link
-                  href={`/dashboard/people/${profile.employment.manager.userId}`}
-                  className="mt-3 inline-flex items-center gap-3 rounded-xl transition-colors hover:bg-muted/30"
-                >
-                  <PersonAvatar
-                    name={profile.employment.manager.name}
-                    image={profile.employment.manager.image}
-                    className="size-9"
-                  />
-
-                  <span className="text-sm font-medium">
-                    {profile.employment.manager.name}
-                  </span>
-                </Link>
-              </section>
-            )}
-
-            {(
-              profile.profile?.github ||
-              profile.profile?.linkedin ||
-              profile.profile?.personalWebsite ||
-              profile.profile?.otherLinks.length
-            ) ? (
-              <section>
-                <h2 className="font-display text-lg font-semibold tracking-tight">
-                  Links
-                </h2>
-
-                <div className="mt-4 flex flex-wrap gap-5 text-sm">
-                  {profile.profile?.github && (
-                    <ProfileLink
-                      href={profile.profile.github}
-                      icon={ExternalLink}
-                      label="GitHub"
-                    />
-                  )}
-
-                  {profile.profile?.linkedin && (
-                    <ProfileLink
-                      href={profile.profile.linkedin}
-                      icon={ExternalLink}
-                      label="LinkedIn"
-                    />
-                  )}
-
-                  {profile.profile?.personalWebsite && (
-                    <ProfileLink
-                      href={profile.profile.personalWebsite}
-                      icon={ExternalLink}
-                      label="Website"
-                    />
-                  )}
-
-                  {profile.profile?.otherLinks.map((link) => (
-                    <ProfileLink
-                      key={`${link.label}-${link.url}`}
-                      href={link.url}
-                      icon={ExternalLink}
-                      label={link.label}
-                    />
-                  ))}
-                </div>
-              </section>
-            ) : null}
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <ProfileOverview
+          profile={profile}
+          isOwnProfile={isOwnProfile}
+          onEdit={canEdit ? () => setIsEditing(true) : undefined}
+        />
+      )}
     </main>
-  );
-}
-
-function ProfileLink({
-  href,
-  icon: Icon,
-  label,
-}: {
-  href: string;
-  icon: typeof ExternalLink;
-  label: string;
-}) {
-  return (
-    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-primary transition-colors hover:text-primary/80">
-      <Icon className="size-4" />
-      {label}
-    </a>
   );
 }

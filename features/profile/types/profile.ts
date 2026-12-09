@@ -40,4 +40,14 @@ export type ProfileView = {
   image: string | null;
   profile: ProfileFields | null;
   employment: Employment | null;
+  teams: { id: string; name: string; description: string | null }[];
+  projects: {
+    id: string;
+    name: string;
+    code: string;
+    summary: string | null;
+    status: "active" | "paused" | "cancelled" | "completed";
+    progressPercent: number;
+    role: string;
+  }[];
 };

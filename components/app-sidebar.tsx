@@ -6,7 +6,6 @@ import {
   FolderKanban,
   LayoutDashboard,
   Settings,
-  UserRound,
   Users,
   Users2,
 } from "lucide-react";
@@ -42,15 +41,6 @@ export function AppSidebar({
       url: "/dashboard",
       icon: LayoutDashboard,
     },
-    ...(user?.id
-      ? [
-          {
-            title: "Profile",
-            url: `/dashboard/people/${user.id}`,
-            icon: UserRound,
-          },
-        ]
-      : []),
     {
       title: "Projects",
       url: "/dashboard/projects",

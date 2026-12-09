@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { BadgeCheck, ChevronsUpDown, LogOut } from "lucide-react"
+import { ChevronsUpDown, LogOut, UserRound } from "lucide-react"
 
 import { PersonAvatar } from "@/components/person-avatar"
 import {
@@ -81,8 +81,8 @@ export function NavUser({
                 <DropdownMenuGroup>
                   <DropdownMenuItem asChild>
                     <Link href={`/dashboard/people/${userId}`}>
-                      <BadgeCheck />
-                      View profile
+                      <UserRound />
+                      My profile
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
