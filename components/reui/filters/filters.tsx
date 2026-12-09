@@ -804,12 +804,13 @@ export function Filters<V = unknown, O = unknown>({
         createFilterRule<V>({
           id,
           path: draft.path,
-          // Empty on purpose: the chip renders "Select condition" and opens.
-          operator: "",
+          // CrewLobby change: start with the field's default condition so the
+          // user goes straight to the value. It can still be changed on the chip.
+          operator: draft.operator ?? "",
           value: undefined,
         })
       )
-      focusStore.set({ id, segment: "operator", autoOpen: true })
+      focusStore.set({ id, segment: draft.operator ? "value" : "operator", autoOpen: true })
     }
     dispatchDraftRaw({ type: "close" })
   }, [draft, addRule, updateRule, nextId, focusStore, locked])

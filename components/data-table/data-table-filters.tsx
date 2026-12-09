@@ -85,19 +85,22 @@ function toField<TData extends RowData>(
 
   switch (variant) {
     case "text":
-      return { ...base, type: "text", operators: TEXT_OPERATORS };
+      return { ...base, type: "text", operators: TEXT_OPERATORS, defaultOperator: "contains" };
     case "select":
       return {
         ...base,
         type: "select",
         options: (meta?.options ?? []).map(({ value, label }) => ({ value, label })),
         operators: SELECT_OPERATORS,
+        // Tick one or more values; the condition can still be changed to "is not".
+        defaultOperator: "is_any_of",
       };
     case "date":
       return {
         ...base,
         type: "text",
         operators: DATE_OPERATORS,
+        defaultOperator: "is",
         editor: DateFilterEditor,
         valueText: dateValueText,
       };
