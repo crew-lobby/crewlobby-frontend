@@ -1,4 +1,4 @@
-import { PeopleList } from "@/features/profile/components/people-list";
+import { PeopleList } from "@/features/people/components/people-list";
 
 export default function PeoplePage() {
   return (
